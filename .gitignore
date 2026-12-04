@@ -1,0 +1,10 @@
+.claude/
+.vs/
+.vscode/
+*.log
+# Fotos de evaluaciones y datos personales: no subir
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.pdf
