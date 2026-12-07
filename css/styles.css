@@ -30,7 +30,20 @@ button, .btn { font: inherit; background: var(--card); color: var(--text); borde
 button.primary, .btn { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
 button:disabled { opacity: .55; cursor: default; }
 .wide { display: block; width: 100%; margin-top: 12px; }
-input[type=text], input[type=date], select, textarea { font: inherit; width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+.btn.ghost { background: var(--card); color: var(--accent); }
+.center { text-align: center; }
+.pn { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.pn .btn { flex: 1 1 200px; text-align: center; }
+.search { margin: 8px 0 12px; }
+.bcard { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 14px; padding: 14px; margin: 10px 0; text-decoration: none; color: var(--text); }
+.bcard .bic { flex: 0 0 52px; height: 52px; border-radius: 14px; background: var(--accent); color: var(--bg); font-size: 1.8rem; display: grid; place-items: center; }
+.bcard .bt { flex: 1; min-width: 0; }
+.bcard small { display: block; }
+.bcard .go { font-size: 1.8rem; color: var(--accent); }
+.strip { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+.strip a { flex: 0 0 auto; min-width: 38px; text-align: center; }
+.strip a.dn:not(.sel) { background: var(--okbg); color: var(--ok); }
+input[type=text], input[type=date], input[type=search], select, textarea { font: inherit; width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
 textarea { margin-top: 12px; font-size: .85rem; }
 label { display: block; margin: 8px 0; }
 .chkl { display: flex; gap: 8px; align-items: center; }

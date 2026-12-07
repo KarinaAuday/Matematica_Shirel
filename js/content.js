@@ -433,6 +433,31 @@
     { name: 'Racional', f: '(a*x^2+b)/(x-c)', def: [1, -4, 1] }
   ];
 
+  /* Para el buscador, el resumen de cada lección y los enlaces entre temas */
+  const META = {
+    'fun-clasif': { about: 'Cuándo una función es inyectiva, sobreyectiva o biyectiva', kw: 'inyectiva sobreyectiva biyectiva codominio imagen' },
+    'fun-inversa': { about: 'Cómo hallar la función inversa', kw: 'inversa despejar', rel: [['fun-clasif', 'Para tener inversa, la función tiene que ser biyectiva']] },
+    'fun-lincuad': { about: 'Rectas y parábolas: vértice, raíces y formas', kw: 'lineal cuadratica parabola vertice recta pendiente raices canonica' },
+    'fun-poli': { about: 'Factorizar y hallar raíces de polinomios', kw: 'polinomio polinomica factorizar factorizada ruffini raices' },
+    'fun-radmod': { about: 'Funciones con raíz y con módulo', kw: 'raiz radical modulo valor absoluto' },
+    'fun-homrac': { about: 'Fracciones con x: dominio y asíntotas', kw: 'homografica racional asintota hiperbola' },
+    'fun-explog': { about: 'Exponenciales y logaritmos', kw: 'exponencial logaritmo logaritmica ln' },
+    'fun-comp': { about: 'Componer funciones f(g(x)) y repasar dominios', kw: 'composicion compuesta composicion de funciones fog gof dominio dominios', rel: [['der-reglas', 'Después: la regla de la cadena para derivar funciones compuestas']] },
+    'der-tabla': { about: 'Derivar con la tabla y las propiedades básicas', kw: 'derivada derivar tabla suma resta' },
+    'der-reglas': { about: 'Derivar productos, cocientes y funciones compuestas', kw: 'producto cociente cadena regla derivada compuesta', rel: [['fun-comp', 'Repasá primero la composición de funciones (la cadena la usa)'], ['der-tabla', 'Repasá la tabla de derivadas']] },
+    'der-tangente': { about: 'Ecuación de la recta tangente', kw: 'recta tangente pendiente', rel: [['der-reglas', 'Necesitás saber derivar productos, cocientes y cadena']] },
+    'der-extremos': { about: 'Dónde crece, decrece y tiene máximos o mínimos', kw: 'maximo minimo crecimiento decrecimiento puntos criticos extremos', rel: [['der-tabla', 'Repasá derivadas']] },
+    'der-concav': { about: 'Concavidad y puntos de inflexión', kw: 'concavidad inflexion segunda derivada' },
+    'der-estudio': { about: 'El estudio completo de una función, paso a paso', kw: 'estudio completo funcion asintotas grafico dominio raices', rel: [['fun-homrac', 'Repasá dominio y asíntotas de funciones racionales'], ['der-extremos', 'Extremos'], ['der-concav', 'Concavidad']] },
+    'der-param': { about: 'Hallar el valor de una letra (mínimo, concavidad)', kw: 'parametro hallar k letra minimo concava' },
+    'int-tabla': { about: 'Integrales por tabla (primitivas)', kw: 'integral indefinida tabla primitiva', rel: [['der-tabla', 'Integrar es lo contrario de derivar']] },
+    'int-primitiva': { about: 'Hallar la primitiva que cumple F(a) = b', kw: 'primitiva condicion constante' },
+    'int-sust': { about: 'Integrar por sustitución', kw: 'sustitucion cambio de variable', rel: [['der-reglas', 'Es la regla de la cadena al revés']] },
+    'int-barrow': { about: 'Integral definida con la regla de Barrow', kw: 'definida barrow' },
+    'int-areas': { about: 'Área entre dos curvas, incluso módulo y radical', kw: 'area entre curvas modulo radical', rel: [['int-barrow', 'Usa la regla de Barrow']] }
+  };
+  LESSONS.forEach(l => Object.assign(l, { about: '', kw: '', rel: [] }, META[l.id]));
+
   const api = { BLOCKS, LESSONS, STUDIES, GENERATORS, CARDS, FAMILIES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.C = api;

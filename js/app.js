@@ -120,7 +120,23 @@
   }
 
   const progress = (a, b) => `<div class="bar"><i style="width:${b ? Math.round(a / b * 100) : 0}%"></i></div>`;
-  const lessonRow = l => `<a class="row ${S.done[l.id] ? 'done' : ''}" href="#tema/${l.id}"><span class="tick">${S.done[l.id] ? '✔' : block(l.block).icon}</span><span>${l.title}<small>${block(l.block).name}</small></span></a>`;
+  const lessonRow = l => `<a class="row ${S.done[l.id] ? 'done' : ''}" href="#tema/${l.id}"><span class="tick">${S.done[l.id] ? '✔' : block(l.block).icon}</span><span>${l.title}<small>${block(l.block).name} · ${l.about}</small></span></a>`;
+
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const searchBox = () => '<input type="search" id="q" class="search" placeholder="🔎 Buscá un tema, ej: composición" autocomplete="off"><div id="qres"></div>';
+  function wireSearch() {
+    const q = $('#q'), r = $('#qres');
+    q.oninput = () => {
+      const words = norm(q.value).split(/\s+/).filter(Boolean);
+      if (!words.length) { r.innerHTML = ''; return; }
+      const hits = LESSONS.filter(l => { const hay = norm(l.title + ' ' + l.kw + ' ' + l.about); return words.every(w => hay.includes(w)); });
+      r.innerHTML = hits.length ? hits.map(lessonRow).join('') : '<p class="muted">No encontré ese tema. Probá con otra palabra o mirá la lista de abajo.</p>';
+    };
+  }
+  function blockCard(b) {
+    const ls = LESSONS.filter(l => l.block === b.id), n = ls.filter(l => S.done[l.id]).length, nxt = ls.find(l => !S.done[l.id]);
+    return `<a class="bcard" href="#temas/${b.id}"><span class="bic">${b.icon}</span><span class="bt"><b>${b.name}</b><small>${n} de ${ls.length} lecciones · ${nxt ? 'sigue: ' + nxt.title : '¡completo! 🎉'}</small>${progress(n, ls.length)}</span><span class="go">›</span></a>`;
+  }
 
   const views = {
     inicio() {
@@ -132,8 +148,12 @@
       }).join('');
       app.innerHTML = `<h1>¡Hola${S.name ? ', ' + esc(S.name) : ''}! 👋</h1><p class="muted">${fmt(t)}</p>
         <div class="stats">${exams}</div>
+        <h2>¿Qué querés estudiar?</h2>
+        ${searchBox()}
+        ${BLOCKS.map(blockCard).join('')}
         <div class="card"><b>Avance total: ${nDone} de ${LESSONS.length} lecciones</b>${progress(nDone, LESSONS.length)}</div>
-        <h2>Hoy te toca</h2>
+        <h2>Plan sugerido para hoy</h2>
+        <p class="muted">Es una guía: podés estudiar cualquier otro tema desde arriba cuando quieras.</p>
         ${now.late ? '<p class="fb warn">Hay un examen muy cerca: priorizá los ejercicios resueltos y los de tu evaluación.</p>' : ''}
         ${now.exams.length ? `<p class="fb warn">📝 Hoy rendís ${now.exams.map(b => block(b).name).join(' y ')}. Repasá las tarjetas y confiá en lo practicado.</p>` : ''}
         ${now.review.map(b => `<a class="row" href="#simulacro/${b}"><span class="tick">⏱</span><span>Simulacro de ${block(b).name}<small>y repaso de tus errores</small></span></a>`).join('')}
@@ -145,6 +165,7 @@
           <a class="tile" href="#errores"><b>📕 Mis errores</b><span>${Object.keys(S.errors).length} para repasar</span></a>
           <a class="tile" href="#panel"><b>👪 Resumen y ajustes</b><span>Fechas y avance</span></a>
         </div>`;
+      wireSearch();
     },
 
     plan() {
@@ -157,22 +178,35 @@
           ${!d.exams.length && !d.review.length && !d.lessons.length ? '<p class="muted">Repaso libre: tarjetas y errores.</p>' : ''}</section>`).join('');
     },
 
-    temas() {
-      app.innerHTML = '<h1>Temas</h1>' + BLOCKS.map(b => {
+    temas(blk) {
+      if (blk && !block(blk)) blk = '';
+      app.innerHTML = `<h1>Elegí un tema para estudiar</h1>
+        <div class="chips"><a href="#temas" class="${blk ? '' : 'sel'}">Todos</a>${BLOCKS.map(b => `<a href="#temas/${b.id}" class="${blk === b.id ? 'sel' : ''}">${b.icon} ${b.name}</a>`).join('')}</div>
+        ${searchBox()}` + BLOCKS.filter(b => !blk || b.id === blk).map(b => {
         const ls = LESSONS.filter(l => l.block === b.id), n = ls.filter(l => S.done[l.id]).length;
         return `<h2>${b.name} <small class="muted">${n}/${ls.length}</small></h2>${progress(n, ls.length)}${ls.map(lessonRow).join('')}`;
       }).join('');
+      wireSearch();
     },
 
     tema(id) {
       const l = lesson(id);
       if (!l) return views.temas();
-      app.innerHTML = `<p><a href="#temas">← Temas</a></p><h1>${l.title}</h1>
+      const mates = LESSONS.filter(x => x.block === l.block), pos = mates.indexOf(l) + 1;
+      const idx = LESSONS.indexOf(l), prev = LESSONS[idx - 1], next = LESSONS[idx + 1];
+      const lbl = x => (x.block !== l.block ? block(x.block).name + ': ' : '') + x.title;
+      app.innerHTML = `<p><a href="#temas/${l.block}">← Todas las lecciones de ${block(l.block).name}</a></p>
+        <p class="muted">${block(l.block).name} · lección ${pos} de ${mates.length}</p>
+        <div class="chips strip" aria-label="Lecciones de ${block(l.block).name}">${mates.map((x, i) => `<a href="#tema/${x.id}" title="${esc(x.title)}" class="${x.id === id ? 'sel' : ''} ${S.done[x.id] ? 'dn' : ''}">${S.done[x.id] ? '✔' : i + 1}</a>`).join('')}</div>
+        <h1>${l.title}</h1>
         <div class="card"><h3>La idea</h3>${l.idea}</div>
         <div class="card example"><h3>Ejemplo resuelto</h3>${l.example}</div>
         <div class="card warnbox"><h3>Errores típicos</h3><ul>${l.errors.map(e => `<li>${e}</li>`).join('')}</ul></div>
         <h2>Gráfico</h2><div id="g"></div><h2>Practicá</h2><div id="exs"></div><div id="more"></div>
-        <button class="primary wide" id="done"></button>`;
+        <button class="primary wide" id="done"></button><div id="after"></div>
+        ${l.rel.length ? `<h2>🔗 Te puede servir</h2>${l.rel.map(([rid, txt]) => `<a class="row" href="#tema/${rid}"><span class="tick">${block(lesson(rid).block).icon}</span><span>${lesson(rid).title}<small>${txt}</small></span></a>`).join('')}` : ''}
+        <div class="pn">${prev ? `<a class="btn ghost" href="#tema/${prev.id}">← ${lbl(prev)}</a>` : ''}${next ? `<a class="btn" href="#tema/${next.id}">${lbl(next)} →</a>` : ''}</div>
+        <p class="center"><a href="#temas">Ver todos los temas</a></p>`;
       const g = graphBox($('#g'));
       const curves = [{ f: M.compile(l.graph) }];
       if (l.graph2) curves.push({ f: M.compile(l.graph2), color: '--accent2' });
@@ -186,7 +220,11 @@
       }
       const d = $('#done');
       const paint = () => { d.textContent = S.done[id] ? '✔ Lección completada (tocar para desmarcar)' : 'Marcar lección como completada'; };
-      d.onclick = () => { if (S.done[id]) delete S.done[id]; else S.done[id] = today(); save(); paint(); };
+      d.onclick = () => {
+        if (S.done[id]) delete S.done[id]; else S.done[id] = today();
+        save(); paint();
+        $('#after').innerHTML = S.done[id] && next ? `<div class="fb ok">🎉 ¡Muy bien! Lección completada.<br><a class="btn wide" href="#tema/${next.id}">Seguir con: ${esc(lbl(next))} →</a></div>` : '';
+      };
       paint();
     },
 
